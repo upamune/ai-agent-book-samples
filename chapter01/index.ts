@@ -15,7 +15,7 @@ const booksData = JSON.parse(
 // list_books ツールの定義
 const listBooks = tool(
   "list_books",
-  "青空文庫の書籍を著者名や作品名で検索します。最大10件返します。詳細はdescribe_bookで取得してください。",
+  "青空文庫の書籍を著者名や作品名で検索します。最大10件返します。",
   {
     searchQuery: z.string().describe("検索キーワード（著者名または作品名）"),
   },
@@ -50,43 +50,11 @@ const listBooks = tool(
   }
 );
 
-// describe_book ツールの定義
-const describeBook = tool(
-  "describe_book",
-  "指定された作品名の詳細情報（著者、あらすじ、青空文庫URL）を返します。作品について詳しく知りたいときに使ってください。",
-  {
-    title: z.string().describe("作品名（例: 坊っちゃん）"),
-  },
-  async (args) => {
-    const book = booksData.find(
-      (b: { title: string }) => b.title === args.title
-    );
-    if (!book) {
-      return {
-        content: [
-          {
-            type: "text" as const,
-            text: `エラー: 『${args.title}』は見つかりませんでした。list_booksで正確な作品名を確認してください。`,
-          },
-        ],
-      };
-    }
-    return {
-      content: [
-        {
-          type: "text" as const,
-          text: JSON.stringify(book, null, 2),
-        },
-      ],
-    };
-  }
-);
-
 // MCP サーバーの作成
 const libraryServer = createSdkMcpServer({
   name: "library",
   version: "1.0.0",
-  tools: [listBooks, describeBook],
+  tools: [listBooks],
 });
 
 // query() のループを定義
@@ -101,7 +69,7 @@ const runLoop = async (stream: UserInputStream, { onText, onToolCall, onResult }
       mcpServers: { library: libraryServer },
       permissionMode: "dontAsk",
       tools: [],
-      allowedTools: ["mcp__library__list_books", "mcp__library__describe_book"],
+      allowedTools: ["mcp__library__list_books"],
       maxTurns: 10,
     },
   })) {
