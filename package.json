@@ -1,0 +1,9 @@
+{
+  "private": true,
+  "workspaces": [
+    "base",
+    "chapter01",
+    "chapter03",
+    "chapter04"
+  ]
+}

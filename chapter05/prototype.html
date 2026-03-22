@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>青空図書館</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Noto+Sans+JP:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #ffffff;
+        --surface: #f9f9f9;
+        --border: #e8e8e8;
+        --text: #111111;
+        --muted: #888888;
+        --accent: #111111;
+        --accent-fg: #ffffff;
+        --ai: #5b21b6;
+        --ai-bg: #f5f3ff;
+        --ai-border: #ddd6fe;
+        --danger: #dc2626;
+        --radius: 8px;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Noto Sans JP", "Geist", sans-serif;
+        font-size: 14px;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* ── Header ─────────────────────────────────────── */
+      .header {
+        height: 56px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        padding: 0 2rem;
+        gap: 0.5rem;
+        position: sticky;
+        top: 0;
+        background: var(--bg);
+        z-index: 10;
+      }
+
+      .header-title {
+        font-family: "Geist", sans-serif;
+        font-size: 1rem;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+
+      .header-divider {
+        width: 1px;
+        height: 16px;
+        background: var(--border);
+      }
+
+      .header-sub {
+        font-size: 0.78rem;
+        color: var(--muted);
+      }
+
+      /* ── Layout ─────────────────────────────────────── */
+      .layout {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 2rem;
+        display: grid;
+        grid-template-columns: 240px 1fr;
+        gap: 1.5rem;
+        align-items: start;
+      }
+
+      /* ── Sidebar ─────────────────────────────────────── */
+      .sidebar {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+        position: sticky;
+        top: calc(56px + 2rem);
+      }
+
+      /* ── Section ─────────────────────────────────────── */
+      .section-label {
+        font-size: 0.7rem;
+        font-weight: 500;
+        color: var(--muted);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        margin-bottom: 0.625rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .count-badge {
+        font-size: 0.65rem;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        padding: 0 6px;
+        border-radius: 20px;
+        color: var(--muted);
+        font-family: "Geist", monospace;
+        letter-spacing: 0;
+      }
+
+      /* ── Borrowed books ───────────────────────────────── */
+      .borrowed-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      .borrowed-item {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 0.75rem;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 0.5rem;
+      }
+
+      .borrowed-info {
+        min-width: 0;
+      }
+
+      .borrowed-title {
+        font-size: 0.82rem;
+        font-weight: 500;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .borrowed-author {
+        font-size: 0.72rem;
+        color: var(--muted);
+        margin-top: 1px;
+      }
+
+      .btn-return {
+        flex-shrink: 0;
+        background: none;
+        border: 1px solid var(--border);
+        color: var(--muted);
+        font-size: 0.68rem;
+        padding: 3px 8px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-family: inherit;
+        transition: all 0.12s;
+        white-space: nowrap;
+      }
+
+      .btn-return:hover {
+        border-color: var(--danger);
+        color: var(--danger);
+        background: #fff5f5;
+      }
+
+      /* ── Empty state ─────────────────────────────────── */
+      .empty {
+        border: 1px dashed var(--border);
+        border-radius: var(--radius);
+        padding: 1.5rem 1rem;
+        text-align: center;
+        color: var(--muted);
+        font-size: 0.78rem;
+        line-height: 1.7;
+      }
+
+      /* ── Main content ────────────────────────────────── */
+      .main-content {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+      }
+
+      /* ── AI section ──────────────────────────────────── */
+      .ai-section {
+        background: var(--ai-bg);
+        border: 1px solid var(--ai-border);
+        border-radius: var(--radius);
+        padding: 1.25rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      .ai-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .ai-title {
+        font-size: 0.82rem;
+        font-weight: 500;
+        color: var(--ai);
+        display: flex;
+        align-items: center;
+        gap: 0.375rem;
+      }
+
+      .ai-title-icon {
+        font-size: 0.9rem;
+      }
+
+      .ai-desc {
+        font-size: 0.75rem;
+        color: #6d28d9;
+        opacity: 0.75;
+      }
+
+      .btn-recommend {
+        background: var(--ai);
+        color: #fff;
+        border: none;
+        padding: 0.5rem 1rem;
+        border-radius: 6px;
+        font-size: 0.78rem;
+        font-weight: 500;
+        font-family: inherit;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        transition: all 0.15s;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .btn-recommend:hover:not(:disabled) {
+        background: #4c1d95;
+        box-shadow: 0 2px 8px rgba(91, 33, 182, 0.3);
+      }
+
+      .btn-recommend:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      /* ── Loading ─────────────────────────────────────── */
+      .ai-loading {
+        display: none;
+        align-items: center;
+        gap: 0.625rem;
+        font-size: 0.75rem;
+        color: #6d28d9;
+      }
+
+      .ai-loading.visible {
+        display: flex;
+      }
+
+      .spinner {
+        width: 14px;
+        height: 14px;
+        border: 2px solid #ddd6fe;
+        border-top-color: var(--ai);
+        border-radius: 50%;
+        animation: spin 0.7s linear infinite;
+        flex-shrink: 0;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* ── Recommended cards ───────────────────────────── */
+      .recommend-cards {
+        display: none;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.75rem;
+      }
+
+      .recommend-cards.visible {
+        display: grid;
+      }
+
+      .rec-card {
+        background: #fff;
+        border: 1px solid var(--ai-border);
+        border-radius: var(--radius);
+        padding: 0.875rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+      }
+
+      .rec-num {
+        font-size: 0.6rem;
+        color: var(--ai);
+        font-family: "Geist", monospace;
+        font-weight: 500;
+        letter-spacing: 0.06em;
+        margin-bottom: 0.1rem;
+      }
+
+      .rec-title {
+        font-size: 0.84rem;
+        font-weight: 500;
+        line-height: 1.3;
+      }
+
+      .rec-author {
+        font-size: 0.7rem;
+        color: var(--muted);
+      }
+
+      .rec-reason {
+        font-size: 0.68rem;
+        color: #7c3aed;
+        margin-top: 0.375rem;
+        padding-top: 0.375rem;
+        border-top: 1px solid var(--ai-border);
+        line-height: 1.5;
+      }
+
+      .btn-borrow-small {
+        margin-top: 0.5rem;
+        align-self: flex-start;
+        background: var(--accent);
+        color: var(--accent-fg);
+        border: none;
+        padding: 4px 10px;
+        border-radius: 4px;
+        font-size: 0.68rem;
+        font-family: inherit;
+        cursor: pointer;
+        transition: opacity 0.12s;
+      }
+
+      .btn-borrow-small:hover {
+        opacity: 0.8;
+      }
+
+      /* ── Catalog ─────────────────────────────────────── */
+      .catalog-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 0.625rem;
+      }
+
+      .catalog-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+        gap: 0.625rem;
+      }
+
+      .book-card {
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 0.75rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.2rem;
+        transition:
+          border-color 0.12s,
+          box-shadow 0.12s;
+        position: relative;
+        background: var(--bg);
+      }
+
+      .book-card:hover:not(.is-borrowed) {
+        border-color: #999;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      }
+
+      .book-card.is-borrowed {
+        background: var(--surface);
+        opacity: 0.55;
+      }
+
+      .book-id {
+        font-size: 0.58rem;
+        color: var(--border);
+        font-family: "Geist", monospace;
+        letter-spacing: 0.04em;
+      }
+
+      .book-title {
+        font-size: 0.8rem;
+        font-weight: 500;
+        line-height: 1.3;
+        margin-top: 0.1rem;
+      }
+
+      .book-author {
+        font-size: 0.68rem;
+        color: var(--muted);
+      }
+
+      .lending-badge {
+        position: absolute;
+        top: 0.5rem;
+        right: 0.5rem;
+        font-size: 0.55rem;
+        background: #e5e5e5;
+        color: #888;
+        padding: 1px 6px;
+        border-radius: 10px;
+      }
+
+      .btn-borrow {
+        margin-top: 0.5rem;
+        align-self: flex-start;
+        background: none;
+        border: 1px solid var(--border);
+        color: var(--text);
+        font-size: 0.65rem;
+        padding: 3px 9px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-family: inherit;
+        transition: all 0.12s;
+      }
+
+      .btn-borrow:hover {
+        background: var(--accent);
+        color: var(--accent-fg);
+        border-color: var(--accent);
+      }
+
+    </style>
+  </head>
+  <body>
+    <header class="header">
+      <span class="header-title">青空図書館</span>
+      <div class="header-divider"></div>
+      <span class="header-sub">AI 司書サービス</span>
+    </header>
+
+    <div class="layout">
+      <!-- ── Sidebar ──────────────────────────────────── -->
+      <aside class="sidebar">
+        <!-- Borrowed books -->
+        <div>
+          <div class="section-label">
+            借りている本
+            <span class="count-badge" id="borrow-count">1 / 2</span>
+          </div>
+
+          <div class="borrowed-list" id="borrowed-list">
+            <div class="borrowed-item">
+              <div class="borrowed-info">
+                <div class="borrowed-title">銀河鉄道の夜</div>
+                <div class="borrowed-author">宮沢賢治</div>
+              </div>
+              <button class="btn-return" hx-post="/return/7" hx-target="#borrowed-list">返却</button>
+            </div>
+          </div>
+
+          <div class="empty" id="empty-state" style="display: none">
+            まだ本を借りていません。<br />
+            気になる本を借りてみましょう。
+          </div>
+        </div>
+      </aside>
+
+      <!-- ── Main ─────────────────────────────────────── -->
+      <main class="main-content">
+        <!-- AI section -->
+        <div class="ai-section">
+          <div class="ai-header">
+            <div>
+              <div class="ai-title">
+                <span class="ai-title-icon">✦</span>
+                AI おすすめ
+              </div>
+              <div class="ai-desc">借りた本の傾向をもとに 3 冊を提案します</div>
+            </div>
+            <button
+              class="btn-recommend"
+              id="recommend-btn"
+              hx-post="/recommend"
+              hx-target="#recommend-result"
+              hx-indicator="#ai-loading"
+              hx-disabled-elt="this"
+              onclick="demoRecommend()"
+            >
+              ✦ おすすめを教えて！
+            </button>
+          </div>
+
+          <div class="ai-loading" id="ai-loading">
+            <div class="spinner"></div>
+            選書中…
+          </div>
+
+          <div class="recommend-cards" id="recommend-result">
+            <div class="rec-card">
+              <div class="rec-num">01</div>
+              <div class="rec-title">注文の多い料理店</div>
+              <div class="rec-author">宮沢賢治</div>
+              <div class="rec-reason">「銀河鉄道の夜」をお読みの方に — 賢治の世界をもっと</div>
+              <button class="btn-borrow-small" hx-post="/borrow/32" hx-target="#borrowed-list">借りる</button>
+            </div>
+            <div class="rec-card">
+              <div class="rec-num">02</div>
+              <div class="rec-title">よだかの星</div>
+              <div class="rec-author">宮沢賢治</div>
+              <div class="rec-reason">幻想的な詩情が銀河鉄道と共鳴します</div>
+              <button class="btn-borrow-small" hx-post="/borrow/35" hx-target="#borrowed-list">借りる</button>
+            </div>
+            <div class="rec-card">
+              <div class="rec-num">03</div>
+              <div class="rec-title">檸檬</div>
+              <div class="rec-author">梶井基次郎</div>
+              <div class="rec-reason">詩的・幻想的な読後感をお好みの方に</div>
+              <button class="btn-borrow-small" hx-post="/borrow/49" hx-target="#borrowed-list">借りる</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Catalog -->
+        <div>
+          <div class="catalog-header">
+            <div class="section-label" style="margin-bottom: 0">
+              蔵書一覧
+              <span class="count-badge" style="margin-left: 0.5rem">68 冊</span>
+            </div>
+          </div>
+          <div class="catalog-grid">
+            <div class="book-card">
+              <div class="book-id">#001</div>
+              <div class="book-title">坊っちゃん</div>
+              <div class="book-author">夏目漱石</div>
+              <button class="btn-borrow" hx-post="/borrow/1" hx-target="#borrowed-list">借りる</button>
+            </div>
+            <div class="book-card is-borrowed">
+              <div class="book-id">#007</div>
+              <div class="book-title">銀河鉄道の夜</div>
+              <div class="book-author">宮沢賢治</div>
+              <span class="lending-badge">貸出中</span>
+            </div>
+            <div class="book-card">
+              <div class="book-id">#002</div>
+              <div class="book-title">人間失格</div>
+              <div class="book-author">太宰治</div>
+              <button class="btn-borrow" hx-post="/borrow/2" hx-target="#borrowed-list">借りる</button>
+            </div>
+            <div class="book-card">
+              <div class="book-id">#003</div>
+              <div class="book-title">羅生門</div>
+              <div class="book-author">芥川龍之介</div>
+              <button class="btn-borrow" hx-post="/borrow/3" hx-target="#borrowed-list">借りる</button>
+            </div>
+            <div class="book-card">
+              <div class="book-id">#004</div>
+              <div class="book-title">吾輩は猫である</div>
+              <div class="book-author">夏目漱石</div>
+              <button class="btn-borrow" hx-post="/borrow/4" hx-target="#borrowed-list">借りる</button>
+            </div>
+            <div class="book-card">
+              <div class="book-id">#008</div>
+              <div class="book-title">こころ</div>
+              <div class="book-author">夏目漱石</div>
+              <button class="btn-borrow" hx-post="/borrow/8" hx-target="#borrowed-list">借りる</button>
+            </div>
+            <div class="book-card">
+              <div class="book-id">#005</div>
+              <div class="book-title">走れメロス</div>
+              <div class="book-author">太宰治</div>
+              <button class="btn-borrow" hx-post="/borrow/5" hx-target="#borrowed-list">借りる</button>
+            </div>
+            <div class="book-card">
+              <div class="book-id">#049</div>
+              <div class="book-title">檸檬</div>
+              <div class="book-author">梶井基次郎</div>
+              <button class="btn-borrow" hx-post="/borrow/49" hx-target="#borrowed-list">借りる</button>
+            </div>
+            <div class="book-card">
+              <div class="book-id">#024</div>
+              <div class="book-title">鼻</div>
+              <div class="book-author">芥川龍之介</div>
+              <button class="btn-borrow" hx-post="/borrow/24" hx-target="#borrowed-list">借りる</button>
+            </div>
+            <div class="book-card">
+              <div class="book-id">#016</div>
+              <div class="book-title">斜陽</div>
+              <div class="book-author">太宰治</div>
+              <button class="btn-borrow" hx-post="/borrow/16" hx-target="#borrowed-list">借りる</button>
+            </div>
+            <div class="book-card">
+              <div class="book-id">#026</div>
+              <div class="book-title">藪の中</div>
+              <div class="book-author">芥川龍之介</div>
+              <button class="btn-borrow" hx-post="/borrow/26" hx-target="#borrowed-list">借りる</button>
+            </div>
+            <div class="book-card">
+              <div class="book-id">#052</div>
+              <div class="book-title">春琴抄</div>
+              <div class="book-author">谷崎潤一郎</div>
+              <button class="btn-borrow" hx-post="/borrow/52" hx-target="#borrowed-list">借りる</button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      function demoRecommend() {
+        const loading = document.getElementById("ai-loading");
+        const result = document.getElementById("recommend-result");
+        const btn = document.getElementById("recommend-btn");
+        result.classList.remove("visible");
+        loading.classList.add("visible");
+        btn.disabled = true;
+        setTimeout(() => {
+          loading.classList.remove("visible");
+          result.classList.add("visible");
+          btn.disabled = false;
+        }, 2000);
+      }
+    </script>
+  </body>
+</html>
