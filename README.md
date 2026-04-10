@@ -1,6 +1,6 @@
-# 作りながらわかる AI Agent — サンプルコード
+# 90分で作ってわかる AI Agent 入門 — サンプルコード
 
-書籍『作りながらわかる AI Agent』のサンプルコードリポジトリです。
+書籍『[90分で作ってわかる AI Agent 入門](https://techbookfest.org/product/vCuRwtWVuCDknCjSmFdmEm)』のサンプルコードリポジトリです。
 
 ## 前提条件
 
